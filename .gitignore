@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.env
+dist/
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# iOS
+ios/StillWaterTips/StillWaterTips.xcodeproj/xcuserdata/
+ios/StillWaterTips/StillWaterTips/Config/Debug.xcconfig
+ios/StillWaterTips/StillWaterTips/Config/Release.xcconfig
+DerivedData/
+
+# Misc
+.DS_Store
