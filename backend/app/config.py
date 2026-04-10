@@ -7,5 +7,6 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     bearer_token: str = "dev-token"
     environment: str = "development"
+    cors_origins: str = "*"
 
 settings = Settings()

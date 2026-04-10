@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: stillwater-tips-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: ./backend
+    plan: free
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: BEARER_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        value: sqlite:////data/stillwater.db
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        sync: false
+    disk:
+      name: db-data
+      mountPath: /data
+      sizeGB: 1
