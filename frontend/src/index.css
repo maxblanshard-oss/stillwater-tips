@@ -2,12 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-/* PWA: prevent text size adjustment on rotation */
 html {
   -webkit-text-size-adjust: 100%;
 }
 
-/* Smooth scrolling on iOS */
 * {
   -webkit-overflow-scrolling: touch;
 }
+
+/* iPhone safe area support */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 1rem); }
+.pt-safe { padding-top: env(safe-area-inset-top, 0); }
