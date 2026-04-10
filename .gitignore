@@ -17,5 +17,10 @@ ios/StillWaterTips/StillWaterTips/Config/Debug.xcconfig
 ios/StillWaterTips/StillWaterTips/Config/Release.xcconfig
 DerivedData/
 
+# Frontend
+frontend/node_modules/
+frontend/.env.local
+frontend/dist/
+
 # Misc
 .DS_Store
