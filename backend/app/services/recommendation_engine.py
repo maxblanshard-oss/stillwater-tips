@@ -102,7 +102,7 @@ def generate_recommendations(
     reservoir_id: int,
     cond: CurrentConditions,
     use_cache: bool = True,
-) -> list[RecommendationOut]:
+) -> tuple[list[RecommendationOut], bool]:
 
     # Check cache
     cache_key = _make_cache_key(reservoir_id, cond)
@@ -112,12 +112,12 @@ def generate_recommendations(
             CachedRecommendation.expires_at > datetime.now(timezone.utc),
         ).first()
         if cached:
-            return [RecommendationOut(**r) for r in json.loads(cached.recommendations)]
+            return [RecommendationOut(**r) for r in json.loads(cached.recommendations)], True
 
     # Load all signals for this reservoir
     signals = db.query(TacticSignal).filter(TacticSignal.reservoir_id == reservoir_id).all()
     if not signals:
-        return _generic_fallback(cond)
+        return _generic_fallback(cond), False
 
     # Score and filter zeros
     scored = [(s, _score_signal(s, cond)) for s in signals]
@@ -134,7 +134,7 @@ def generate_recommendations(
         selected.append((sig, score))
 
     if not selected:
-        return _generic_fallback(cond)
+        return _generic_fallback(cond), False
 
     # Build output
     results: list[RecommendationOut] = []
@@ -190,7 +190,7 @@ def generate_recommendations(
         ))
     db.commit()
 
-    return results
+    return results, False
 
 
 def _generic_fallback(cond: CurrentConditions) -> list[RecommendationOut]:

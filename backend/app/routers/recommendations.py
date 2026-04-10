@@ -8,6 +8,7 @@ from app.models.db_models import Reservoir
 from app.models.schemas import RecommendationResponse, ReservoirOut
 from app.services.weather import fetch_conditions
 from app.services.recommendation_engine import generate_recommendations
+from app.auth import require_token
 
 router = APIRouter(prefix="/api/v1/recommendations", tags=["recommendations"])
 
@@ -22,7 +23,7 @@ def _reservoir_out(r: Reservoir) -> ReservoirOut:
     )
 
 
-@router.get("", response_model=RecommendationResponse)
+@router.get("", response_model=RecommendationResponse, dependencies=[Depends(require_token)])
 async def get_recommendations(
     reservoir_id: int = Query(..., description="Reservoir ID from /api/v1/reservoirs"),
     db: Session = Depends(get_db),
@@ -32,12 +33,12 @@ async def get_recommendations(
         raise HTTPException(status_code=404, detail="Reservoir not found")
 
     conditions = await fetch_conditions(reservoir.lat, reservoir.lng)
-    recommendations = generate_recommendations(db, reservoir_id, conditions)
+    recommendations, cache_hit = generate_recommendations(db, reservoir_id, conditions)
 
     return RecommendationResponse(
         reservoir=_reservoir_out(reservoir),
         conditions=conditions,
         recommendations=recommendations,
-        cache_hit=False,
+        cache_hit=cache_hit,
         generated_at=datetime.now(timezone.utc).isoformat(),
     )
